@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { twitterReader } from '@/lib/twitter-reader';
 
 interface TwitterUserResponse {
   status: string;
@@ -41,9 +42,9 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const twitterApiKey = process.env.TWITTER_API_KEY;
-    if (!twitterApiKey) {
-      console.error('TWITTER_API_KEY not found in environment variables');
+    const readTwitter = twitterReader();
+    if (!readTwitter) {
+      console.error('No Twitter data key configured');
       return NextResponse.json(
         { error: 'Twitter API key not configured' },
         { status: 500 }
@@ -53,16 +54,7 @@ export async function GET(request: NextRequest) {
     const normalizedUsername = username.toLowerCase();
     console.log(`🐦 [TWITTER_API] Fetching user info for: ${username} (normalized: ${normalizedUsername})`);
 
-    const response = await fetch(
-      `https://api.twitterapi.io/twitter/user/info?userName=${normalizedUsername}`,
-      {
-        method: 'GET',
-        headers: {
-          'x-api-key': twitterApiKey,
-          'Content-Type': 'application/json',
-        },
-      }
-    );
+    const response = await readTwitter('info', normalizedUsername);
 
     if (!response.ok) {
       console.error(`🐦 [TWITTER_API] API Error: ${response.status} ${response.statusText}`);

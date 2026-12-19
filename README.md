@@ -6,7 +6,7 @@ This is an AI-powered crypto trading agent that monitors Twitter/X influencers a
 
 ## 🚀 Features
 
-- **🐦 Twitter Monitoring**: Continuous monitoring of curated crypto influencers via twitterapi.io
+- **🐦 Twitter Monitoring**: Continuous monitoring of curated crypto influencers via the configured X reader
 - **🧠 Sentiment + Token Intelligence**: LLM-powered sentiment scoring and token extraction with project→ticker mapping
 - **⚡ Automated Hyperliquid Execution**: Places IOC perp orders on Hyperliquid using your API wallet
 - **🕒 Flexible Holding**: Positions stay open until you explicitly close/sell them (no more forced 24h liquidation)
@@ -40,7 +40,7 @@ CDP_API_KEY_SECRET=your_cdp_api_key_secret
 CDP_WALLET_SECRET=your_cdp_wallet_secret
 
 # Twitter API Key (Twitterapi.io service)
-TWITTER_API_KEY=your_twitter_api_key_here
+BLIPBIRD_API_KEY=your_blipbird_api_key_here
 
 # RPC URLs for different networks (optional - uses CDP defaults if not set)
 BASE_MAINNET_RPC_URL=https://mainnet.base.org
@@ -64,7 +64,7 @@ TWEET_MAX_AGE_HOURS=6
 ### 🔑 Getting Your API Keys
 
 #### Twitter/X API Setup
-Visit [twitterapi.io](https://twitterapi.io)
+TwitterAPI.io has discontinued service. Set `BLIPBIRD_API_KEY` on the server and restart to switch both profile lookup and timeline polling. The legacy `TWITTER_API_KEY` stays bound to TwitterAPI.io and is ignored when the new key is set. Polling can incur data charges. Review the monitoring interval and trading settings before restarting the agent.
 
 #### Coinbase Developer Platform
 1. Visit [CDP Portal](https://portal.cdp.coinbase.com/)
@@ -152,7 +152,7 @@ No public variables found
 
 PRIVATE VARIABLE          VALUE
 ----------------          -----
-TWITTER_API_KEY           <key>
+BLIPBIRD_API_KEY          <key>
 BASE_TESTNET_RPC_URL      <url>
 EIGENAI_API_KEY           <key>
 CDP_WALLET_SECRET         <secret>
