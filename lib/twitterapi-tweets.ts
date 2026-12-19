@@ -3,6 +3,7 @@ import { analyzeTweetSentiment, extractTokenMentions, shouldTrade } from './sent
 import { database } from './database';
 import { executeTrade } from './trading';
 import { TweetStream } from './tweetStream';
+import { twitterReader } from './twitter-reader';
 
 interface TwitterApiTweet {
   type: string;
@@ -61,15 +62,14 @@ interface TwitterApiResponse {
 export class TwitterApiMonitoringService {
   private intervalId: NodeJS.Timeout | null = null;
   private isRunning: boolean = false;
-  private apiKey: string;
-  private endpoint: string = 'https://api.twitterapi.io/twitter/user/last_tweets';
+  private readonly readTwitter: NonNullable<ReturnType<typeof twitterReader>>;
 
   constructor() {
-    if (!process.env.TWITTER_API_KEY) {
-      throw new Error('TWITTER_API_KEY is required in environment variables');
+    const readTwitter = twitterReader();
+    if (!readTwitter) {
+      throw new Error('BLIPBIRD_API_KEY or TWITTER_API_KEY is required for Twitter monitoring');
     }
-
-    this.apiKey = process.env.TWITTER_API_KEY;
+    this.readTwitter = readTwitter;
   }
 
   async startPolling() {
@@ -237,14 +237,7 @@ export class TwitterApiMonitoringService {
       const normalizedUsername = username.toLowerCase();
       console.log(`🔍 [TWITTER_API] Calling Twitter API for @${username} (normalized: ${normalizedUsername})...`);
 
-      const url = `${this.endpoint}?userName=${normalizedUsername}`;
-
-      const response = await fetch(url, {
-        method: 'GET',
-        headers: {
-          'X-API-Key': this.apiKey,
-        },
-      });
+      const response = await this.readTwitter('last_tweets', normalizedUsername);
 
       if (!response.ok) {
         throw new Error(`Twitter API error: ${response.status} ${response.statusText}`);

@@ -1,13 +1,15 @@
 // Test script for Twitter API integration
 require('dotenv').config();
 
-const TWITTER_API_KEY = process.env.TWITTER_API_KEY;
-const TWITTER_API_ENDPOINT = 'https://api.twitterapi.io/twitter/user/last_tweets';
+const blipbirdKey = process.env.BLIPBIRD_API_KEY?.trim();
+const TWITTER_API_KEY = blipbirdKey || process.env.TWITTER_API_KEY?.trim();
+const origin = blipbirdKey ? 'https://api.blipbird.com' : 'https://api.twitterapi.io';
+const TWITTER_API_ENDPOINT = `${origin}/twitter/user/last_tweets`;
 
 if (!TWITTER_API_KEY) {
-  console.error('❌ TWITTER_API_KEY not found in environment variables');
+  console.error('❌ No Twitter data key found in environment variables');
   console.log('Please add your Twitter API key to .env.local:');
-  console.log('TWITTER_API_KEY=your_twitter_api_key_here');
+  console.log('BLIPBIRD_API_KEY=your_blipbird_api_key_here');
   process.exit(1);
 }
 
@@ -24,6 +26,7 @@ async function testTwitterAPI() {
 
       const response = await fetch(url, {
         method: 'GET',
+        redirect: 'error',
         headers: {
           'X-API-Key': TWITTER_API_KEY,
         },
@@ -75,7 +78,7 @@ async function testTwitterAPI() {
 
       if (error.message.includes('401')) {
         console.log('\n💡 This looks like an authentication error.');
-        console.log('Please check your TWITTER_API_KEY in .env.local');
+        console.log('Please check the selected Twitter data key in .env.local');
       } else if (error.message.includes('429')) {
         console.log('\n💡 Rate limit reached. Please wait and try again.');
       } else if (error.message.includes('fetch is not defined')) {
